@@ -35,26 +35,75 @@ if not os.path.isdir(MODEL):                        # first run only: download t
         pack.extractall(os.path.join(HERE, "models"))
     os.remove(os.path.join(HERE, "model.zip"))
 whisper = WhisperModel(MODEL, device="cpu", compute_type="int8", cpu_threads=max(1, (os.cpu_count() or 2) // 2))
-
+USE_VAD=True
 
 # (given) D. Gives one recording at a time: each --file clip, or the microphone (Enter to start, Enter to stop).
-def recordings():                                   # the --file clips, or the microphone until you type q
-    for path in FILES:
-        print("\nFile:", os.path.basename(path))
-        yield decode_audio(path, sampling_rate=RATE)
-    while not FILES and input("\nPress Enter and start talking (or type q and Enter to stop): ").strip().lower() != "q":
-        import sounddevice
-        chunks = []
-        with sounddevice.InputStream(samplerate=RATE, channels=1, dtype="float32", callback=lambda data, *rest: chunks.append(data[:, 0].copy())):
-            input("Listening... press Enter when you finish.")
-        yield np.concatenate(chunks) if chunks else np.zeros(RATE, np.float32)
+#def recordings():                                   # the --file clips, or the microphone until you type q
+#    for path in FILES:
+#       print("\nFile:", os.path.basename(path))
+#        yield decode_audio(path, sampling_rate=RATE)
+#    while not FILES and input("\nPress Enter and start talking (or type q and Enter to stop): ").strip().lower() != "q":
+#        import sounddevice
+#        chunks = []
+#        with sounddevice.InputStream(samplerate=RATE, channels=1, dtype="float32", callback=lambda data, *rest: chunks.append(data[:, 0].copy())):
+#           input("Listening... press Enter when you finish.")
+#       yield np.concatenate(chunks) if chunks else np.zeros(RATE, np.float32)
+def recordings():
 
+    import sounddevice as sd
+
+    while not FILES:
+        command = input("\nPress Enter to start recording or type q to quit: ").strip().lower()
+
+        if command == "q":
+
+            print("Stopping Live Captions...")
+
+            break
+
+        chunks = []
+
+        def audio_callback(indata, frames, time_info, status):
+
+            if status:
+
+                print("Microphone status:", status)
+
+            chunks.append(indata[:, 0].copy())
+
+        print("Listening... Speak now.")
+
+        print("Press Enter when you finish speaking.")
+
+        try:
+
+            with sd.InputStream(samplerate=RATE,channels=1,dtype="float32",callback=audio_callback):
+
+                input()
+
+            if chunks:
+
+                audio = np.concatenate(chunks)
+
+                print("Audio captured:", len(audio) / RATE, "seconds")
+
+                print("Audio volume:", np.max(np.abs(audio)))
+
+                yield audio
+
+            else:
+
+                print("No audio captured. Check your microphone.")
+
+        except Exception as e:
+            print("Microphone error:", e)
+            break
 
 def caption(audio):                                 # the AI part: sound in, caption lines out
     segments, info = whisper.transcribe(audio,language="en",beam_size=1)
     segments=list(segments)
     lines=["[%5.1f - %5.1f] %s" % (s.start, s.end, s.text) for s in segments]
-    note="Whisper heard %1.fs of the %1.fs transcribtion" % (info.duration_after_vad,info.duration)
+    note = "Whisper heard %.1f seconds after VAD out of %.1f seconds of audio." % (info.duration_after_vad,info.duration)
     return segments, lines, note
 
 
@@ -75,6 +124,5 @@ for audio in recordings():
     start = time.time()
     segments, lines, note = caption(audio)
     show(segments, lines, note, time.time() - start)
+input("Press Enter to exit: ")
 print("Bye! Your captions are in captions.txt")
-if abs(ord("q") - ord(input("Press Enter to exit: ").strip().lower()[:1])) > 0:
-    print("Bye! Your captions are in captions.txt")
