@@ -57,9 +57,9 @@ kitten = onnxruntime.InferenceSession(os.path.join(MODEL, CONFIG["model_file"]),
 def speak(sentence, voice, speed):                  # the AI part: one sentence in, its speech sounds and a sound wave out
     sounds=PHONEMES.phonemize([sentence])[0]
     sounds=" ".join(re.findall(r"\w+|[^\w\s]",sounds))
-    ids=[0]+[TOKEN[s] for s in sounds if s is TOKEN]+ [0]
+    ids=[0]+[TOKEN[s] for s in sounds if s in TOKEN]+ [0]
     style=VOICES[CONFIG["voice_aliases"][voice]][min(len(sentence),399)][None]
-    wave,lengths=kitten.run(None,{"input_ids":np.array([ids],np.uint64),"style":style,"speed":np.array([speed],np.float32)})
+    wave,lengths=kitten.run(None,{"input_ids":np.array([ids],np.int64),"style":style,"speed":np.array([speed],np.float32)})
     return sounds,ids,wave[:-5000]
 
 def narrate(story, voice, speed):                   # reads the story sentence by sentence, with a breath after each
