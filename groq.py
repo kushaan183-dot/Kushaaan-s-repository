@@ -3,12 +3,12 @@ import config
 from openai import OpenAI
 
 GROQ_URL = "https://api.groq.com/openai/v1"
-MODELS = getattr(config, "GROQ_MODELS", ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"])
+MODELS = getattr(config, "GROQ_MODELS", ["openai/gpt-oss-20b", "openai/gpt-oss-120b"])
 
 def generate_response(prompt: str, temperature: float = 0.3, max_tokens: int = 512) -> str:
     key = getattr(config, "GROQ_API_KEY", None)
     if not key or key == "YOUR_GROQ_API_KEY":
-        return "Error: paste your GROQ_API_KEY into config.py"
+        return "Error: set GROQ_API_KEY in your environment or config.py"
     c = OpenAI(api_key=key, base_url=GROQ_URL)
 
     last_err = None

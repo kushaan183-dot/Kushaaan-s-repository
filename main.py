@@ -1,21 +1,21 @@
-# main.py: asks for your prompts and prints the AI's answers.
-# The AI call itself lives in groq.py.
+# main.py
+# The AI call lives in groq.py.
 from groq import generate_response
 
 def prompt_engineering_activity():
     print("Welcome to the AI Prompt Engineering Tutorial!")
 
-    vague = input("Enter a vague prompt: ")
+    vague_prompt = input("Enter a vague prompt: ")
     print("\nAI's response to vague prompt:")
-    print(generate_response(vague))
+    print(generate_response(vague_prompt))
 
-    specific = input("\nNow, make it more specific: ")
+    specific_prompt = input("\nNow, make it more specific: ")
     print("\nAI's response to specific prompt:")
-    print(generate_response(specific))
+    print(generate_response(specific_prompt))
 
-    context = input("\nNow, add context to your specific prompt: ")
+    contextual_prompt = input("\nNow, add context to your specific prompt: ")
     print("\nAI's response to contextual prompt:")
-    print(generate_response(context))
+    print(generate_response(contextual_prompt))
 
     print("\n--- Reflection ---")
     print("1. How did the AI's response change when the prompt was made more specific?")
