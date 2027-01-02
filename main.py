@@ -1,60 +1,63 @@
 from groq import generate_response
 
-def run_activity():
-    print("Zero-Shot, One-Shot & Few-Shot Learning activity")
+def reinforcemnt_learning_activity():
+    print("\n=== Reinforcement Learning Activity ===\n")
+    prompt=input("Enter your prompt for the reinforcement learning activity: ")
+    if not prompt:
+        print("Please enter a valid prompt.")
+        return
+    initial_response = generate_response(prompt,temperature=0.3,max_tokens=1024)
+    print(f"\mAI's initial response:{initial_response}")
 
-    catagory=input("Enter a catagory (e.g.:animal,food,city):")
-    item=input(f"enter a specific {catagory} to classify:").strip()
+    try:
+        rating=int(input("\nRate the AI's response on a scale of 1 to 5 (1 being poor, 5 being excellent): "))
+        if rating < 1 or rating > 5:
+            print("Please enter a valid rating between 1 and 5.")
+            rating=3
+    except ValueError:
+        print("Invalid input. Defaulting rating to 3.")
+        rating=3
 
-    if not catagory or not item:
-        print("Please fill both fields to run the activity")
+    feedback=input("Provide feedback for the AI's response: ").strip()
+    improvement_prompt=f"{initial_response} is improved based on the feedback: {feedback}."
+    print(f"imporved response:{improvement_prompt}")
+
+    print("\nReflection:")
+    print("1. How did the model improve based on your feedback?")
+    print("2. How does reinforcement learning help in improving AI responses over time?")
+
+def role_based_prompt_activity():
+    print("\n=== Role-Based Prompt Activity ===\n")
+    category=input("Enter a category for the role-based prompt (e.g., 'Customer Support', 'Medical Advice', 'Educational Content'): ").strip()
+    item=input("Enter a specific item or scenario within that category: ").strip()
+    if not category or not item:
+        print("Please enter valid category and item.")
         return
 
-    #Zero shot example:
-    zero_shot=f"is {item} a {catagory} answer yes or no"
-    print("\n--- Zero shot learning ---")
-    print(f"Response: {generate_response(zero_shot,temperature=0.3,max_tokens=1024)}")
+    teacher_prompt=f"You are a teacher. Provide an educational explanation about {item} in the context of {category}."
+    expert_prompt=f"You are an expert in {category}. Provide a detailed analysis and insights about {item}."
+    teacher_response=generate_response(teacher_prompt,temperature=0.3,max_tokens=1024)
+    expert_response=generate_response(expert_prompt,temperature=0.3,max_tokens=1024)
 
-    #one-shot examplr:
-    one_shot=f"""Example:
-                catagory:fruit
-                item:apple
-                Answer:Yes,apple is a fruit
-                
-                Now you try:
-                Catagory:{catagory}
-                Item:{item}
-                Answer:"""
-    print("\n--- One-Shot learning ---")
-    print(f"responce:{generate_response(one_shot,temperature=0.3,max_tokens=1024)}")
+    print(f"\nTeacher's response:\n{teacher_response}")
+    print(f"\nExpert's response:\n{expert_response}")
 
-    #few shot example:
-    few_shot=f"""Example1:
-                Catagory:fruit
-                Item:apple
-                Answer:Yes,apple is a fruit
-                
-                Now you try:
-                Catagory:{catagory}
-                Item:{item}
-                Answer:"""
-    print("\n--- Few shot learning ---")
-    print(f"responce: {generate_response(few_shot,temperature=0.3,max_tokens=1024)}")
-    #Creative task:
-    creative_task=f"""Write one sentence story about the given word
-    Example1:word-Moon
-    Story:THe moon lit up the night sky as a little astronaut begain exiting space adventure.
-    
-    Word{item}
-    Story:"""
-    print("\n--- Creative few shotexample ---")
-    print(f"Responce:{generate_response(creative_task,temperature=0.7,max_tokens=1024)}")
+    print("\nReflection:")
+    print("1. How did the responses differ based on the roles assigned?")
+    print("2. How can role-based prompts enhance the quality and relevance of AI-generated content")
 
-    #reflection questions:
-    print("\n--- Reflection questions ---")
-    print("1.How did the responces differ between zero shot,one shot and few shot?")
-    print("2.Which approach gave the most useful answer?")
-    print("3.How did examples influence the model's output?")
+def run_activity():
+    print("\n--- AI learning Activity ---")
+    print("Choose an activity:")
+    print("1. Reinforcement Learning Activity")
+    print("2. Role-Based Prompt Activity")
+    choice=input("> ").strip()
+    if choice=="1":
+        reinforcemnt_learning_activity()
+    elif choice=="2":
+        role_based_prompt_activity()
+    else:
+        print("Invalid choice. Please select 1 or 2.")
 
 if __name__=="__main__":
     run_activity()
